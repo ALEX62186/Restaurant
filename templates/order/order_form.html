@@ -1,0 +1,14 @@
+{% extends 'base/_base.html' %}
+
+{% block title %}Оформлення замовлення{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 500px;">
+  <h2 class="mb-3">Оформлення замовлення</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary w-100">Підтвердити</button>
+  </form>
+</div>
+{% endblock %}

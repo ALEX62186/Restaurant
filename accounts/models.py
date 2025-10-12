@@ -1,3 +1,13 @@
+from django.contrib.auth.models import AbstractUser, Group, Permission
 from django.db import models
 
-# Create your models here.
+class CustomUser(AbstractUser):
+
+    bio = models.TextField(blank=True, null=True)
+    profile_picture = models.ImageField(upload_to='profiles/', blank=True, null=True)
+
+    def is_moderator(self):
+        return self.groups.filter(name='Moderators').exists()
+
+    def is_administrator(self):
+        return self.groups.filter(name='Administrators').exists() or self.is_superuser

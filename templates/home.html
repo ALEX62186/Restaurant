@@ -1,10 +1,76 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base/_base.html' %}
+{% block title %}Головна{% endblock %}
 
-</body>
-</html>
+{% block content %}
+<div class="container my-5">
+  <div class="row align-items-center g-5">
+    <!-- Ліва частина з текстом і пошуком -->
+    <div class="col-lg-6">
+      <h1 class="display-4 fw-bold mb-3">Ласкаво просимо!</h1>
+      <p class="lead text-muted mb-4">
+        Відчуйте атмосферу затишку та смаку. Оберіть улюблену страву або відкрийте для себе нові кулінарні враження.
+      </p>
+
+      <!-- Пошук -->
+      <form method="get" class="d-flex justify-content-start mb-4" role="search">
+        <div class="input-group rounded-pill shadow-sm" style="max-width: 420px; overflow: hidden;">
+          <span class="input-group-text bg-white border-0">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input type="text"
+                 class="form-control border-0"
+                 name="q"
+                 placeholder="Пошук страв..."
+                 value="{{ query }}">
+          <button class="btn btn-primary rounded-pill px-4" type="submit">Знайти</button>
+        </div>
+      </form>
+
+      <!-- Список страв -->
+      <div class="card h-100 shadow-sm border-0" style="max-width: 420px;">
+        <div class="card-header bg-primary text-white fw-semibold">
+          Список страв
+        </div>
+        <div class="card-body p-2" style="max-height: 250px; overflow-y: auto;">
+          <ul class="list-group list-group-flush">
+            {% for dish in dishes %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <a href="{% url 'dish_detail' dish.id %}" class="stretched-link text-decoration-none text-dark fw-semibold">
+                    {{ dish.name }}
+                  </a><br>
+                  <small class="text-muted">{{ dish.description|truncatechars:40 }}</small>
+                </div>
+                <span class="badge bg-success rounded-pill">{{ dish.price }} грн</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item">Нічого не знайдено</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <p class="lead mt-4">Готуємо смачні враження саме для вас</p>
+      <a href="{% url 'menu' %}" class="btn btn-primary btn-lg rounded-pill">Переглянути меню</a>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- JS для плавної появи елементів -->
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const cards = document.querySelectorAll('.card, .btn, img');
+    cards.forEach((el, i) => {
+      el.style.opacity = 0;
+      el.style.transform = "translateY(20px)";
+      setTimeout(() => {
+        el.style.transition = "all 0.6s ease";
+        el.style.opacity = 1;
+        el.style.transform = "translateY(0)";
+      }, i * 150);
+    });
+  });
+</script>
+{% endblock %}

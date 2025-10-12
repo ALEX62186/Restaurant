@@ -1,0 +1,83 @@
+{% extends 'base/_base.html' %}
+{% block title %}{{ dish.name }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- Картка страви -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body text-center">
+          <h2 class="fw-bold mb-3">💬 {{ dish.name }}</h2>
+          <p class="text-muted mb-4">{{ dish.description }}</p>
+
+          {% if dish.type == 'image' and dish.file %}
+            <img src="{{ dish.file.url }}"
+                 alt="{{ dish.title }}"
+                 class="img-fluid rounded shadow-sm mb-4"
+                 style="max-height:500px; object-fit:contain; width:100%;" />
+          {% endif %}
+
+          <form method="post" action="{% url 'add_to_cart' dish.id %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success rounded-pill px-4">Замовити</button>
+          </form>
+          <a href="{% url 'view_cart' %}" class="btn btn-outline-secondary rounded-pill px-4 ms-2">Перейти до кошика</a>
+        </div>
+      </div>
+
+      <!-- Відгуки -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-success text-white fw-semibold">
+          Відгуки
+        </div>
+        <div class="card-body p-2" style="max-height: 250px; overflow-y: auto;">
+          <ul class="list-group list-group-flush">
+            {% for comment in comments %}
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                  <strong>{{ comment.author.username }}</strong>
+                  <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                </div>
+                <div class="text-muted small">{{ comment.content }}</div>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted">Поки немає відгуків 📝 Будьте першим!</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Додати відгук -->
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-light fw-semibold">
+          Додати відгук
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-success rounded-pill px-4">📨 Надіслати</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JS для плавної появи -->
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, i) => {
+      card.style.opacity = 0;
+      card.style.transform = "translateY(20px)";
+      setTimeout(() => {
+        card.style.transition = "all 0.6s ease";
+        card.style.opacity = 1;
+        card.style.transform = "translateY(0)";
+      }, i * 150);
+    });
+  });
+</script>
+{% endblock %}

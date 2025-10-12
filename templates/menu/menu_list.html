@@ -1,10 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base/_base.html' %}
+{% block title %}Меню - Онлайн Ресторан{% endblock %}
 
-</body>
-</html>
+{% block content %}
+<div class="container my-5">
+  <h2 class="text-center mb-4">Наше меню</h2>
+
+  <div class="row g-4">
+    {% for category in categories %}
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0"
+             onmouseover="this.classList.add('shadow-lg')"
+             onmouseout="this.classList.remove('shadow-lg')">
+          <div class="card-body d-flex flex-column justify-content-between text-center">
+            <h5 class="card-title mb-3">
+              <a href="{% url 'category_detail' category.id %}"
+                 class="stretched-link text-decoration-none text-dark fw-semibold">
+                {{ category.name }}
+              </a>
+            </h5>
+            <p class="card-text text-muted small">
+              Перегляньте страви з цієї категорії
+            </p>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted text-center">Категорій ще немає</p>
+    {% endfor %}
+  </div>
+
+  <div class="mt-5 d-flex gap-3 justify-content-center">
+    <a href="{% url 'create_category' %}" class="btn btn-success rounded-pill">Створити категорію</a>
+    <a href="http://127.0.0.1:8000" class="btn btn-outline-secondary rounded-pill">Назад до головної сторінки</a>
+  </div>
+</div>
+
+<!-- JS для плавної появи карток -->
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, i) => {
+      card.style.opacity = 0;
+      card.style.transform = "translateY(20px)";
+      setTimeout(() => {
+        card.style.transition = "all 0.6s ease";
+        card.style.opacity = 1;
+        card.style.transform = "translateY(0)";
+      }, i * 150);
+    });
+  });
+</script>
+{% endblock %}
+
