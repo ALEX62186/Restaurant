@@ -1,14 +1,20 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import OrderForm
 from .models import Order, OrderItem
-
+from django.utils.crypto import get_random_string
+from django.urls import reverse
+from django.core.mail import send_mail
+from config import settings
+from django.core.exceptions import ValidationError
 def create_order(request):
     cart = request.session.get("cart", {})
 
     if request.method == "POST":
         form = OrderForm(request.POST)
         if form.is_valid():
-            order = form.save()
+            order = form.save(commit=False)
+            order.user = request.user
+            order.save()
 
             # зберігаємо страви з кошика
             for dish_id, item in cart.items():
@@ -31,6 +37,23 @@ def create_order(request):
 
 def order_confirm(request, order_id):
     order = get_object_or_404(Order, id=order_id)
+    error = ''
+    if request.method == "POST":
+        try:
+            token = get_random_string(length=16)
+            url = f"{request.scheme}://{request.get_host()}" \
+                  f"{reverse('main:activation', args=[order.pk, token])}"
+            send_mail(
+                subject="Підтвердження бронювання",
+                message=f"{url}",
+                from_email=settings.EMAIL_HOST_USER,
+                recipient_list=[request.user.email],
+                fail_silently=False
+            )
+
+            return redirect('main:home')
+        except ValidationError as exp:
+            error = exp.message
     return render(request, "order/order_confirm.html", {"order": order})
 
 from django.contrib.auth.decorators import login_required
